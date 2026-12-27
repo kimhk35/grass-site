@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 잔디</title>
+<meta name="description" content="클로드와 코덱스의 하루 토큰 사용량을 잔디로 보여 줍니다.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a211b'/%3E%3Cg%3E%3Crect x='5' y='5' width='10' height='10' rx='2.5' fill='%23f09a52'/%3E%3Crect x='17' y='5' width='10' height='10' rx='2.5' fill='%23dd7526'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2.5' fill='%23b4520f'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2.5' fill='%23f09a52'/%3E%3C/g%3E%3C/svg%3E"><style>
+:root{
+  --bg:#f6f1ea; --card:#fffdfa; --ink:#2a211b; --sub:#6f6258; --line:#e6dccf;
+  --g0:#efe7dc; --g1:#f09a52; --g2:#dd7526; --g3:#b4520f; --g4:#78330a;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12100e; --card:#1b1714; --ink:#f4ece3; --sub:#a99b8e; --line:#362e28;
+  --g0:#2a2420; --g1:#7f4019; --g2:#b3591f; --g3:#e58234; --g4:#ffbd82;
+}}
+:root[data-theme="dark"]{
+  --bg:#12100e; --card:#1b1714; --ink:#f4ece3; --sub:#a99b8e; --line:#362e28;
+  --g0:#2a2420; --g1:#7f4019; --g2:#b3591f; --g3:#e58234; --g4:#ffbd82;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:40px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.02em}
+.top p{margin:4px 0 0;color:var(--sub);font-size:.9rem}
+.hero{margin:28px 0 20px}
+.hero b{font-size:clamp(2.6rem,8vw,4.4rem);line-height:1;letter-spacing:-.04em;font-weight:800}
+.hero span{display:block;color:var(--sub);margin-top:8px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button,.ghost{font:inherit;font-size:.88rem;color:var(--sub);background:none;border:0;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+button:focus-visible,.c:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ghost{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:16px}
+h2{font-size:1rem;margin:0 0 14px}
+.scroll{overflow-x:auto;padding:3px}
+.grid{display:grid;width:max-content;gap:var(--gap)}
+.c{width:var(--s);height:var(--s);border-radius:calc(var(--s)*.2);background:var(--g0);padding:0;border:0;display:block}
+.c.l1{background:var(--g1)}.c.l2{background:var(--g2)}.c.l3{background:var(--g3)}.c.l4{background:var(--g4)}
+.c.off{visibility:hidden}.c.today{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.lab{font-size:.72rem;color:var(--sub);white-space:nowrap;align-self:center;padding-right:6px;line-height:1;height:0;display:flex;align-items:center}
+.mon{font-size:.72rem;color:var(--sub);height:16px;width:0;overflow:visible;white-space:nowrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--sub);margin-top:14px;flex-wrap:wrap}
+.leg .c{--s:13px}.leg em{font-style:normal;margin-left:auto}
+.two{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.two div{padding:2px 16px;border-left:1px solid var(--line)}
+.two div:first-child{border:0;padding-left:0}
+.two b{display:block;font-size:1.35rem;letter-spacing:-.02em}
+.two span{font-size:.82rem;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:500}
+.foot{color:var(--sub);font-size:.82rem;margin:20px 2px 0}
+.warn{color:var(--ink);border:1px solid var(--g2);border-radius:12px;padding:10px 14px;margin:18px 0 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:8px 11px;border-radius:9px;font-size:.82rem;line-height:1.45;opacity:0;z-index:9;white-space:nowrap}
+@media(max-width:640px){.two{grid-template-columns:1fr 1fr;row-gap:16px}.two div:nth-child(3){border:0;padding-left:0}}
+
+.p-codex{--g1:#45bfa7;--g2:#10957f;--g3:#006c5b;--g4:#00443a}
+.p-gemini{--g1:#9aa6f0;--g2:#6f7fe0;--g3:#4656c2;--g4:#26318a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .p-codex{--g1:#1d5a50;--g2:#2a8273;--g3:#4bb3a0;--g4:#9be3d5}:root:not([data-theme="light"]) .p-gemini{--g1:#3d4796;--g2:#5a68c8;--g3:#8b98ee;--g4:#c5cdff}}
+:root[data-theme="dark"] .p-codex{--g1:#1d5a50;--g2:#2a8273;--g3:#4bb3a0;--g4:#9be3d5}
+:root[data-theme="dark"] .p-gemini{--g1:#3d4796;--g2:#5a68c8;--g3:#8b98ee;--g4:#c5cdff}
+.c.ask{background:repeating-linear-gradient(135deg,var(--g1) 0 2px,var(--g0) 2px 6px)}
+.seg .dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--g2);margin-right:7px}
+.rowh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rowh h2{margin:0}.rowh span{font-size:.85rem;color:var(--sub)}
+.tag{font-size:.72rem;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--sub);margin-left:8px;font-weight:400}
+.note{font-size:.84rem;color:var(--sub);margin:12px 0 0}
+.empty{color:var(--sub);font-size:.9rem}
+.ask-box{border-style:dashed}.ask-box li{margin-bottom:8px}
+</style></head><body><main>
+<div class="top"><div><h1>AI 잔디</h1><p id="range"></p></div><button class="ghost" id="theme">밝게 / 어둡게</button></div>
+<p class="warn" id="warn" hidden></p>
+<div class="hero"><b id="heroN"></b><span id="heroT"></span></div>
+<div class="bar"><div class="seg" id="who"><button data-v="all">전체</button><button data-v="claude"><i class="dot"></i>클로드</button><button data-v="codex" class="p-codex"><i class="dot"></i>코덱스</button></div></div>
+<div class="bar"><div class="seg" id="mSeg"><button data-v="out">쓴 양</button><button data-v="all">읽은 양까지 전부</button><button data-v="n">응답 횟수</button></div>
+<div class="seg" id="pSeg"><button data-v="from">9월 1일부터</button><button data-v="year">최근 1년</button></div></div>
+<div id="grass"></div>
+<section id="statBox"><div class="two" id="stats"></div></section>
+<section id="hourBox"><h2>무슨 요일 몇 시에</h2><div class="scroll"><div class="grid" id="hours"></div></div></section>
+<section><h2>숫자로 보기</h2><div class="scroll" style="max-height:280px;overflow:auto"><table id="tbl"></table></div></section>
+<p class="foot" id="foot"></p>
+</main><div id="tip"></div><script>
+const D={"today":"2026-12-27","made":1798297849673,"from":"2026-09-01","web":true,"p":{"claude":{"days":{"2026-10-08":{"inp":524,"out":353753,"cw":2243338,"cr":84190242,"n":259},"2026-10-09":{"inp":990,"out":637995,"cw":1104649,"cr":247988811,"n":493},"2026-10-10":{"inp":590,"out":383990,"cw":1139445,"cr":104048227,"n":295},"2026-10-11":{"inp":42,"out":51643,"cw":64470,"cr":14002855,"n":21},"2026-10-13":{"inp":628,"out":319913,"cw":1266050,"cr":71143375,"n":313},"2026-10-14":{"inp":896,"out":614589,"cw":3295876,"cr":223776599,"n":446},"2026-10-15":{"inp":1288,"out":971852,"cw":2503889,"cr":226781844,"n":627},"2026-10-16":{"inp":1284,"out":697886,"cw":1915371,"cr":143968405,"n":637},"2026-10-17":{"inp":3322,"out":2117405,"cw":7091705,"cr":509477558,"n":1631},"2026-10-18":{"inp":668,"out":372420,"cw":3833215,"cr":151550431,"n":329},"2026-10-20":{"inp":2794,"out":1086067,"cw":8256067,"cr":283577920,"n":1360},"2026-10-21":{"inp":5090,"out":2077099,"cw":9632700,"cr":550802280,"n":2477},"2026-10-22":{"inp":4490,"out":1651464,"cw":12951233,"cr":437259410,"n":2186},"2026-10-23":{"inp":5316,"out":2048858,"cw":22341505,"cr":624441131,"n":2590},"2026-10-27":{"inp":3012,"out":1638940,"cw":15392315,"cr":348595480,"n":1459},"2026-10-28":{"inp":6641,"out":2775348,"cw":29977203,"cr":867453360,"n":3113},"2026-10-29":{"inp":4826,"out":2172578,"cw":15427372,"cr":762468752,"n":2293},"2026-10-30":{"inp":2042,"out":1104196,"cw":7168283,"cr":352870016,"n":970},"2026-10-31":{"inp":1836,"out":1109650,"cw":5615142,"cr":307438676,"n":892},"2026-11-03":{"inp":5734,"out":3399742,"cw":14393811,"cr":708553465,"n":2728},"2026-11-04":{"inp":15792,"out":10547968,"cw":38561301,"cr":1859563132,"n":7710},"2026-11-05":{"inp":2446,"out":1113947,"cw":5932479,"cr":345266319,"n":1132},"2026-11-10":{"inp":1352,"out":751642,"cw":5268019,"cr":199679311,"n":643},"2026-11-11":{"inp":2424,"out":827343,"cw":7094081,"cr":217272280,"n":1126},"2026-11-12":{"inp":422,"out":296354,"cw":4550380,"cr":77284161,"n":198},"2026-11-17":{"inp":344,"out":139336,"cw":1903757,"cr":55927354,"n":165},"2026-11-18":{"inp":1594,"out":691865,"cw":7227373,"cr":157596902,"n":735},"2026-11-19":{"inp":2780,"out":1413857,"cw":9414160,"cr":307229929,"n":1300},"2026-11-20":{"inp":3642,"out":1853203,"cw":11332791,"cr":417577012,"n":1700},"2026-11-21":{"inp":290,"out":105182,"cw":1424113,"cr":32159330,"n":137},"2026-11-24":{"inp":3604,"out":3932446,"cw":12367387,"cr":549034111,"n":1598},"2026-11-25":{"inp":1838,"out":1678906,"cw":10932025,"cr":188473849,"n":846},"2026-11-26":{"inp":2668,"out":1833722,"cw":15544246,"cr":302558429,"n":1253},"2026-12-01":{"inp":2392,"out":843502,"cw":2690121,"cr":282923160,"n":1117},"2026-12-02":{"inp":912,"out":324800,"cw":866994,"cr":89590354,"n":432},"2026-12-03":{"inp":1148,"out":453768,"cw":1468946,"cr":104839874,"n":551},"2026-12-04":{"inp":484,"out":185539,"cw":700959,"cr":25069910,"n":219},"2026-12-05":{"inp":10468,"out":7150597,"cw":29350402,"cr":992806298,"n":4956},"2026-12-06":{"inp":2950,"out":3189923,"cw":9877695,"cr":231467157,"n":1367},"2026-12-08":{"inp":4062,"out":2859343,"cw":11233765,"cr":305109905,"n":1856},"2026-12-09":{"inp":2650,"out":2251268,"cw":6953970,"cr":246927758,"n":1240},"2026-12-10":{"inp":1740,"out":865542,"cw":3174131,"cr":127844816,"n":788},"2026-12-11":{"inp":2634,"out":2074916,"cw":7232612,"cr":159145402,"n":1218},"2026-12-12":{"inp":4012,"out":3688037,"cw":14954725,"cr":252069309,"n":1902},"2026-12-15":{"inp":4366,"out":5437241,"cw":25018009,"cr":291486533,"n":2011},"2026-12-16":{"inp":2300,"out":2791413,"cw":12613967,"cr":176985717,"n":1006},"2026-12-17":{"inp":3552,"out":4284716,"cw":16686808,"cr":317409243,"n":1543},"2026-12-18":{"inp":486,"out":445742,"cw":2651336,"cr":46310126,"n":207},"2026-12-19":{"inp":530,"out":431867,"cw":2898018,"cr":50740757,"n":246},"2026-12-22":{"inp":3406,"out":2505777,"cw":8064801,"cr":358206072,"n":1546},"2026-12-23":{"inp":1352,"out":1561428,"cw":6021518,"cr":134746501,"n":633},"2026-12-24":{"inp":1872,"out":1438346,"cw":6040813,"cr":190604031,"n":882},"2026-12-25":{"inp":10644,"out":8220655,"cw":40067063,"cr":1133028041,"n":4883},"2026-12-26":{"inp":11578,"out":9057183,"cw":32124182,"cr":1190757287,"n":5490},"2026-12-27":{"inp":32,"out":14585,"cw":30797,"cr":3167923,"n":16}},"only":{"2026-09-01":1,"2026-09-02":1,"2026-09-03":1,"2026-09-04":1,"2026-09-05":1,"2026-09-06":1,"2026-09-07":1,"2026-09-08":1,"2026-09-09":1,"2026-09-10":1,"2026-09-11":1,"2026-09-12":1,"2026-09-13":1,"2026-09-15":1,"2026-09-16":1,"2026-09-17":1,"2026-09-18":1,"2026-09-20":1,"2026-09-22":1,"2026-09-23":1,"2026-09-24":1,"2026-09-25":1,"2026-09-26":1,"2026-09-27":1,"2026-09-28":1,"2026-09-29":1,"2026-09-30":1,"2026-10-01":1,"2026-10-02":1,"2026-10-03":1,"2026-10-06":1,"2026-10-07":1,"2026-10-24":1,"2026-11-09":1},"wh":[[[3494458,401280472,1627],[134113,16346334,106],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[2319563,318376283,1716],[134766,47495793,148],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[34823,8252867,74],[368478,65524974,340],[2380469,304228588,1232],[3479207,589363125,2313],[8071184,1038159128,4521],[6125459,1211635673,4452]],[[4836443,993110129,3542],[228781,105640735,214],[0,0,0],[557453,112657252,509],[1763894,319724187,1304],[1202499,235587228,928],[423891,132350515,492],[1794440,339274179,1316],[725908,119576093,503],[1148454,218525711,1033],[1125652,243144890,1102],[339845,67753962,377],[60919,20324074,140],[628230,121760297,523],[1015283,218634043,823],[1005965,181168191,751],[95160,39114668,168],[0,0,0],[473142,88280004,386],[1584183,243915034,1049],[1456691,258942330,1087],[572970,138591133,671],[595821,167627240,926],[4506403,506847361,1920]],[[4149187,773362934,2430],[1176540,346029495,1316],[161338,59107629,227],[149065,19661979,61],[54283,12275093,41],[91495,15067564,65],[516521,119323713,413],[2251430,519345321,2204],[299655,82740460,352],[258024,44239838,275],[239341,45544864,268],[131934,33614673,108],[83173,25486001,136],[55232,12760297,101],[7773,2860757,15],[0,0,0],[45940,5235751,61],[643549,57356324,272],[416404,39305855,141],[0,0,0],[42492,5879025,46],[362364,51800517,241],[2537937,412709000,1703],[3176222,712845410,2536]],[[3338717,534636352,2406],[384560,53622200,251],[124563,20955295,107],[1315982,157487373,733],[83022,53632258,137],[97900,46165987,201],[489593,109176626,564],[840161,269889878,749],[739693,268055021,914],[1084939,155455281,758],[1611607,252509034,1045],[1208490,205233075,821],[381891,82813183,315],[798511,123130370,527],[648299,98124470,370],[482319,107612810,449],[1337280,213535669,909],[402703,91121281,295],[439606,86815518,287],[287741,67052234,176],[104213,50839722,80],[240562,51278561,174],[214903,78116881,172],[611735,84950856,477]],[[3499459,671482680,2678],[600800,142734969,391],[30377,13750276,27],[0,0,0],[615859,46567079,259],[0,0,0],[2012693,134478910,1021],[93259,9594521,49],[159450,50451627,180],[1005554,144204566,775],[1210257,157699770,750],[1176654,175114423,813],[495532,53561315,291],[600179,20066649,202],[1575763,204736784,1009],[668780,130668952,610],[406024,50667999,276],[203816,44912971,171],[1606466,133902974,683],[431876,114228548,386],[1405716,260046699,947],[1171868,231144893,795],[2189056,339153569,1357],[2884473,429001537,1879]]]},"codex":{"days":{"2026-09-01":{"tot":1100000},"2026-09-02":{"tot":29300000},"2026-09-03":{"tot":16300000},"2026-09-04":{"tot":42700000},"2026-09-05":{"tot":50100000},"2026-09-06":{"tot":9000000},"2026-09-08":{"tot":75000000},"2026-09-09":{"tot":86900000},"2026-09-10":{"tot":109600000},"2026-09-11":{"tot":145700000},"2026-09-12":{"tot":70700000},"2026-09-13":{"tot":96700000},"2026-09-14":{"tot":240600000},"2026-09-15":{"tot":188500000},"2026-09-16":{"tot":34100000},"2026-09-17":{"tot":6700000},"2026-09-21":{"tot":321900000},"2026-09-22":{"tot":105800000},"2026-09-23":{"tot":182100000},"2026-09-24":{"tot":257700000},"2026-09-25":{"tot":34200000},"2026-09-26":{"tot":27800000},"2026-09-27":{"tot":213700000},"2026-09-28":{"tot":81300000},"2026-09-29":{"tot":96900000},"2026-09-30":{"tot":178300000},"2026-10-01":{"tot":75500000},"2026-10-02":{"tot":248700000},"2026-10-03":{"tot":266400000},"2026-10-04":{"tot":873600000},"2026-10-05":{"tot":1100000000},"2026-10-06":{"tot":1100000000},"2026-10-07":{"tot":707100000},"2026-10-08":{"tot":235400000},"2026-10-09":{"tot":254400000},"2026-10-10":{"tot":2200000000},"2026-10-11":{"tot":2100000000},"2026-10-12":{"tot":988100000},"2026-10-13":{"tot":787800000},"2026-10-14":{"tot":804300000},"2026-10-15":{"tot":730800000},"2026-10-16":{"tot":260700000},"2026-10-17":{"tot":648200000},"2026-10-18":{"tot":809900000},"2026-10-19":{"tot":550200000},"2026-10-20":{"tot":251000000},"2026-10-21":{"tot":342900000},"2026-10-22":{"tot":382900000},"2026-10-23":{"tot":591700000},"2026-10-24":{"tot":648400000},"2026-10-25":{"tot":971600000},"2026-10-26":{"tot":737600000},"2026-10-27":{"tot":678700000},"2026-10-28":{"tot":551300000},"2026-10-29":{"tot":703000000},"2026-10-30":{"tot":793000000},"2026-10-31":{"tot":457200000},"2026-11-01":{"tot":614800000},"2026-11-02":{"tot":541900000},"2026-11-03":{"tot":232900000},"2026-11-04":{"tot":315900000},"2026-11-05":{"tot":1000000000},"2026-11-06":{"tot":614100000},"2026-11-07":{"tot":234100000},"2026-11-08":{"tot":1100000000},"2026-11-09":{"tot":1200000000},"2026-11-10":{"tot":931200000},"2026-11-11":{"tot":445300000},"2026-11-12":{"tot":944700000},"2026-11-13":{"tot":882300000},"2026-11-14":{"tot":503700000},"2026-11-15":{"tot":936700000},"2026-11-16":{"tot":293700000},"2026-11-17":{"tot":219100000},"2026-11-18":{"tot":415300000},"2026-11-19":{"tot":235200000},"2026-11-20":{"tot":147100000},"2026-11-21":{"tot":446700000},"2026-11-22":{"tot":260500000}},"only":{},"upto":"2026-11-23"}}};
+const $=id=>document.getElementById(id),WD=['일','월','화','수','목','금','토'],DAY=864e5;
+const NAME={claude:'클로드',codex:'코덱스'},IDS=['claude','codex'];
+let who='claude',sel='out',metric='out',period='from';
+try{const o=JSON.parse(localStorage.getItem('grass2')||'{}');if(['all','claude','codex'].includes(o.who))who=o.who;if(['out','all','n'].includes(o.sel))sel=o.sel;if(['from','year'].includes(o.period))period=o.period;if(o.theme==='dark'||o.theme==='light')document.documentElement.dataset.theme=o.theme;}catch(e){}
+function save(){try{localStorage.setItem('grass2',JSON.stringify({who,sel,period,theme:document.documentElement.dataset.theme||''}));}catch(e){}}
+const val=d=>!d?0:d.tot!==undefined?d.tot:metric==='out'?d.out:metric==='all'?d.inp+d.out+d.cw+d.cr:d.n;
+const unit=()=>metric==='n'?'번':'토큰';
+function ko(n,m){if((m||metric)==='n')return n.toLocaleString('ko-KR');if(n>=1e8)return (n/1e8).toFixed(n>=1e10?0:1).replace('.0','')+'억';if(n>=1e4)return Math.round(n/1e4).toLocaleString('ko-KR')+'만';return n.toLocaleString('ko-KR');}
+const iso=t=>t.toISOString().slice(0,10),utc=k=>new Date(k+'T00:00:00Z'),today=utc(D.today);
+const md=k=>(k.slice(0,4)===D.today.slice(0,4)?'':k.slice(0,4)+'년 ')+(+k.slice(5,7))+'월 '+(+k.slice(8))+'일';
+function levels(a){a=a.filter(x=>x>0).sort((x,y)=>x-y);const p=f=>a[Math.min(a.length-1,Math.floor(a.length*f))]||0,t=[p(.25),p(.5),p(.75)];
+ if(a.length<4)return v=>!v?0:a.length<2?3:1+Math.round(3*a.findIndex(x=>x>=v)/(a.length-1));
+ return v=>!v?0:v<t[0]?1:v<t[1]?2:v<t[2]?3:4;}
+function cell(cls,html,label){const b=document.createElement('button');b.className='c '+cls;b.dataset.t=html;b.setAttribute('aria-label',label);return b;}
+function lab(t,c){const s=document.createElement('span');s.className=c;s.textContent=t;return s;}
+function grass(id,g){
+ const P=D.p[id],lv=levels(Object.values(P.days).map(val)),from=utc(D.from);
+ let start,weeks;
+ if(period==='from'){start=new Date(from-from.getUTCDay()*DAY);weeks=Math.floor((today-start)/(7*DAY))+1;}
+ else{weeks=53;start=new Date(today-today.getUTCDay()*DAY-52*7*DAY);}
+ const big=period==='from';
+ const sm=big&&innerWidth<640,px=sm?Math.max(12,Math.min(30,Math.floor((innerWidth-32-42-32)/weeks)-3)):big?30:13;g.style.setProperty('--s',px+'px');g.style.setProperty('--gap',sm||!big?'3px':'6px');g.style.gridTemplateColumns='auto repeat('+weeks+',var(--s))';
+ g.append(lab('','mon'));let last=-1;
+ for(let w=0;w<weeks;w++){const f=x=>new Date(+start+(w+x)*7*DAY+6*DAY).getUTCMonth(),m=f(0);g.append(lab(m!==last&&!(w===0&&f(1)!==m)?(m+1)+'월':'','mon'));last=m;}
+ for(let r=0;r<7;r++){g.append(lab(big||r%2?WD[r]:'','lab'));
+  for(let w=0;w<weeks;w++){const t=new Date(+start+(w*7+r)*DAY),k=iso(t),d=P.days[k],o=P.only[k],nm=md(k)+' ('+WD[r]+')';
+   const s=d?ko(val(d))+' '+unit()+(metric==='n'?'':d.n===undefined?'':'<br>응답 '+d.n.toLocaleString()+'번'):o?(D.web?'':'질문 '+o+'번<br>')+'썼지만 토큰 기록은 남아 있지 않음':'기록 없음';
+   const c=cell(d?'l'+lv(val(d)):o?'ask':'l0','<b>'+nm+'</b><br>'+s,nm+' '+s.replace('<br>',', '));
+   if(t>today||(big&&k<D.from))c.classList.add('off');if(k===D.today)c.classList.add('today');g.append(c);}}
+}
+function draw(){
+ metric=who==='all'||who==='codex'?'all':sel;
+ const ids=who==='all'?IDS:[who],box=$('grass');box.innerHTML='';
+ for(const id of ids){const P=D.p[id],sec=document.createElement('section');sec.className='p-'+id;
+  const tot=Object.values(P.days).reduce((a,d)=>a+val(d),0);
+  sec.innerHTML='<div class="rowh"><h2>'+NAME[id]+(id==='codex'?'<span class="tag">ChatGPT 프로필 · Work와 Codex</span>':'')+'</h2><span>'+ko(tot)+' '+unit()+' · '+Object.keys(P.days).length+'일'+'</span></div><div class="scroll"><div class="grid"></div></div><div class="leg"><span>적음</span><i class="c"></i><i class="c l1"></i><i class="c l2"></i><i class="c l3"></i><i class="c l4"></i><span>많음</span>'+(Object.keys(P.only).length?'<i class="c ask" style="margin-left:12px"></i><span>썼지만 양은 모름</span>':'')+'</div>';
+  if(id==='claude')sec.innerHTML+='<p class="note">토큰 기록은 '+md(Object.keys(P.days)[0])+'부터 남아 있어요.</p>';
+  if(id==='codex')sec.innerHTML+='<p class="note">ChatGPT 프로필에 반올림되어 표시된 숫자예요. '+md(P.upto)+'까지 들어 있어요.</p>';
+  box.append(sec);grass(id,sec.querySelector('.grid'));const sc=sec.querySelector('.scroll');sc.scrollLeft=sc.scrollWidth;}
+ const all=who==='all';
+ $('statBox').hidden=all;$('hourBox').hidden=all||who==='codex';$('mSeg').hidden=all||who!=='claude';$('mSeg').style.display=$('mSeg').hidden?'none':'';
+ if(all){const u=new Set(IDS.flatMap(i=>[...Object.keys(D.p[i].days),...Object.keys(D.p[i].only)])),span=Math.round((today-utc(D.from))/DAY)+1;$('heroN').textContent=u.size+'일';$('heroT').textContent=span+'일 가운데 하나라도 쓴 날 · 토큰은 회사마다 세는 방식이 달라 더하지 않아요';}
+ else{const P=D.p[who],ks=Object.keys(P.days),vs=ks.map(k=>[k,val(P.days[k])]),sum=vs.reduce((a,x)=>a+x[1],0);
+  $('heroN').textContent=ko(sum)+(metric==='n'?'번':'');
+  $('heroT').textContent={out:'토큰 · '+NAME[who]+'가 쓴 글과 코드의 양',all:who==='codex'?'토큰 · ChatGPT 프로필에 표시된 양':'토큰 · 다시 읽은 대화까지 모두 더한 양',n:NAME[who]+'가 응답한 횟수'}[metric];
+  const best=vs.reduce((a,x)=>x[1]>a[1]?x:a,[D.today,0]),used=new Set([...ks,...Object.keys(P.only)]);let run=0,mx=0;
+  for(let t=+utc(D.from);t<=+today;t+=DAY){run=used.has(iso(new Date(t)))?run+1:0;mx=Math.max(mx,run);}
+  const on=Object.keys(P.only).length;
+  $('stats').innerHTML=[[used.size+'일','쓴 날'+(on?' · 그중 '+on+'일은 양 모름':'')],[mx+'일','가장 길게 이어 쓴 기간'],[ko(best[1]),'가장 많은 날 · '+md(best[0])],[ko(Math.round(sum/(ks.length||1))),'기록 있는 날 하루 평균']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const wh=P.wh||Array.from({length:7},()=>Array.from({length:24},()=>[0,0,0]));
+  if(!P.wh)for(const k of ks)if(P.days[k].h)P.days[k].h.forEach((x,i)=>x.forEach((v,j)=>{wh[utc(k).getUTCDay()][i][j]+=v;}));
+  const h=$('hours');h.innerHTML='';$('hourBox').className='p-'+who;h.style.setProperty('--s','26px');h.style.setProperty('--gap','5px');h.style.gridTemplateColumns='auto repeat(24,var(--s))';
+  const mi={out:0,all:1,n:2}[metric],hl=levels(wh.flat().map(x=>x[mi]));h.append(lab('','mon'));for(let i=0;i<24;i++)h.append(lab(i%3?'':i+'시','mon'));
+  for(const r of [1,2,3,4,5,6,0]){h.append(lab(WD[r],'lab'));for(let i=0;i<24;i++){const v=wh[r][i][mi];h.append(cell('l'+hl(v),'<b>'+WD[r]+'요일 '+i+'시</b><br>'+(v?ko(v)+' '+unit():'기록 없음'),WD[r]+'요일 '+i+'시 '+ko(v)));}}
+ }
+ const f=n=>n.toLocaleString('ko-KR'),rows=[];
+ for(const id of ids){for(const k in D.p[id].days){const d=D.p[id].days[k];rows.push(d.tot!==undefined?[k,id,f(d.tot),'-','-']:[k,id,f(d.inp+d.out+d.cw+d.cr),f(d.out),f(d.n)]);}for(const k in D.p[id].only)rows.push([k,id,'모름','모름',D.web?'모름':'질문 '+D.p[id].only[k]]);}
+ rows.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
+ $('tbl').innerHTML='<thead><tr><th>날짜</th>'+(all?'<th>프로그램</th>':'')+'<th>전부</th><th>그중 쓴 양</th><th>응답</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+md(r[0])+'</td>'+(all?'<td>'+NAME[r[1]]+'</td>':'')+r.slice(2).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('range').textContent=md(D.from)+' ~ '+md(D.today)+(who==='claude'?(D.web?' · 클로드 코드':' · 이 PC의 클로드 코드'):who==='codex'?' · ChatGPT 프로필':'');
+ for(const [id,v] of [['who',who],['mSeg',sel],['pSeg',period]])document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+}
+const pick=(id,fn)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);save();draw();}};};
+addEventListener('resize',draw);pick('who',v=>who=v);pick('mSeg',v=>sel=v);pick('pSeg',v=>period=v);
+$('theme').onclick=()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dk?'light':'dark';save();};
+const tip=$('tip');
+function show(el,x,y){tip.innerHTML=el.dataset.t;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px';}
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.c[data-t]');if(c)show(c,e.clientX,e.clientY);else tip.style.opacity=0;});
+document.addEventListener('focusin',e=>{if(e.target.matches('.c[data-t]')){const r=e.target.getBoundingClientRect();show(e.target,r.x+r.width/2,r.y);}});
+draw();
+const loaded=Date.now();
+$('foot').textContent='마지막으로 센 때: '+new Date(D.made).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+' · 매일 자동으로 새로 세요. '+(D.web?'':'지금 바로 새로 세려면 바탕화면의 클로드 잔디를 누르세요. ')+'클로드는 컴퓨터 한 대의 클로드 코드 기록이고, 코덱스는 ChatGPT 프로필에 표시된 값이에요.';
+if(Date.now()-D.made>36*3600e3){$('warn').hidden=false;$('warn').textContent=D.web?'이틀 가까이 새 숫자가 올라오지 않았어요. 아래 숫자는 마지막으로 센 때의 값이에요.':'이틀 가까이 새로 세지 못했어요. 바탕화면의 클로드 잔디를 눌러 주세요.';}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-loaded>6e5)location.reload();});
+</script></body></html>
